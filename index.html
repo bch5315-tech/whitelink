@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>스케줄러</title>
 <meta name="claude:search" content="한 줄로 일정을 적으면 날짜와 시간에 맞춰 자동으로 들어가는 월간 달력 스케줄러입니다. 날짜, 시간, 지역, 이름, 목적 순서로 쓰면 해당 날짜에 시간순으로 정리되고, 달력은 일요일이 맨 왼쪽입니다. 날짜를 누르면 그날 일정이 목록으로 보이고 수정, 삭제, 검색, 복사를 할 수 있습니다. 일정표, 다이어리, 플래너, calendar planner.">
-<meta name="theme-color" content="#1d2bd8">
+<meta name="theme-color" content="#5a6b84">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="스케줄러">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,11 +13,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#eceef7);--mute:light-dark(#626876,#9ea3b8);
---line:light-dark(#e2e4eb,#252839);--soft:light-dark(#f4f5f9,#151729);
---acc:light-dark(#1d2bd8,#8f98ff);--btn:light-dark(#1d2bd8,#3f4bff);--band:light-dark(#1d2bd8,#161d86);
---box:light-dark(#ffffff,#0e1024);--chip:light-dark(#e8eaff,#1d2252);--chipk:light-dark(#1520b0,#cdd1ff);
---sun:light-dark(#d1261a,#ff7c71);--sat:light-dark(#1d2bd8,#8f98ff);
+--bg:light-dark(#f7f6f2,#1a1b1e);--ink:light-dark(#2b2c30,#dcdbd6);--mute:light-dark(#72757d,#9c9ea5);
+--line:light-dark(#e2e0d9,#2e3035);--soft:light-dark(#efede7,#222428);
+--acc:light-dark(#526580,#a4b5cf);--btn:light-dark(#526580,#55688a);--band:light-dark(#5a6b84,#283140);
+--box:light-dark(#ffffff,#24272d);--chip:light-dark(#e5e9ef,#2b333f);--chipk:light-dark(#34445b,#cbd5e3);
+--sun:light-dark(#bf5248,#de8b82);--sat:light-dark(#4f6d9a,#97afd6);
 --serif:"Spectral","Noto Serif KR",Georgia,serif;--sans:"Inter","Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -45,7 +45,7 @@ h1{font:600 26px/1.05 var(--serif);margin:0;flex:1;letter-spacing:-.01em}
 .pl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
 .k{background:rgba(255,255,255,.16);border-radius:7px;padding:2px 9px;white-space:nowrap}
 .k i{font-style:normal;opacity:.7;margin-right:5px}
-.k.d{background:#fff;color:#1520b0;font-weight:700}
+.k.d{background:#fff;color:#34445b;font-weight:700}
 .pl.err{color:#ffd9d4}
 .pl .w{color:#ffe2a8}
 .foot{position:relative;font-size:13px;margin-top:8px;opacity:.92;min-height:30px}
@@ -88,7 +88,9 @@ main.in{display:grid;gap:28px;padding-top:18px;padding-bottom:48px}
 @media(min-width:600px){
 .c{min-height:122px;padding:6px 6px 8px}.hn{display:block}.chip{padding:2px 6px;line-height:19px;font-size:14px}}
 @media(min-width:960px){.c{min-height:132px}}
-@media(max-width:599px){.wk,#grid{margin-inline:calc(var(--g) * -1)}#grid{border-left:0}.c:nth-child(7n){border-right:0}.c{padding:4px 1px 5px}.chip{padding:1px 2px;letter-spacing:-.02em}}
+@media(max-width:599px){.wk,#grid{margin-inline:calc(var(--g) * -1)}#grid{border-left:0}.c:nth-child(7n){border-right:0}
+.c{padding:3px 0 4px;min-height:84px}.top{min-height:28px}.n{width:26px;height:26px;font-size:15px}
+.chip{font-size:10.5px;line-height:13px;padding:1px 1px;border-radius:3px;letter-spacing:-.035em;font-variant-numeric:normal}}
 
 .dh{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px;scroll-margin-top:12px}
 .dh div{flex:1 1 200px}
@@ -612,14 +614,7 @@ $('q').addEventListener('keydown', e => {
   if (TOUCH) return;
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submit(); }
 });
-// 입력 방법: 넓은 화면은 펼치고 휴대폰은 접어 둠. 직접 열고 닫은 상태는 기억.
-{
-  const HK = 'whitelink.help';
-  let saved = null;
-  try { saved = localStorage.getItem(HK); } catch {}
-  $('help').open = saved ? saved === '1' : matchMedia('(min-width: 600px)').matches;
-  $('help').addEventListener('toggle', () => { try { localStorage.setItem(HK, $('help').open ? '1' : '0'); } catch {} });
-}
+
 $('add').addEventListener('click', submit);
 $('s').addEventListener('input', () => renderDay(byDay()));
 $('prev').addEventListener('click', () => shift(-1));
