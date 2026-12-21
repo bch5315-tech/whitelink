@@ -74,12 +74,12 @@ main.in{display:grid;gap:28px;padding-top:18px;padding-bottom:48px}
 .c.out{background:var(--soft)}.c.out>*{opacity:.45}
 .c.today .n{background:var(--btn);color:#fff}
 .c.sel{box-shadow:inset 0 0 0 2px var(--acc)}
-.chip{display:block;font-size:13px;line-height:18px;padding:0 3px;border-radius:5px;background:var(--chip);color:var(--chipk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.chip .t{font-weight:600}.chip .x{display:none}.chip.nt .x{display:inline}
+.chip{display:block;font-size:13px;line-height:17px;padding:1px 3px;border-radius:5px;background:var(--chip);color:var(--chipk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.chip .t{font-weight:600;display:block}.chip .x{display:block;overflow:hidden;text-overflow:ellipsis}
 .c.past .chip{background:var(--soft);color:var(--mute)}
 .more{font-size:13px;line-height:18px;color:var(--mute);padding:0 3px}
 @media(min-width:600px){
-.c{min-height:122px;padding:6px 6px 8px}.hn{display:block}.chip{padding:1px 6px;line-height:19px;font-size:14px}.chip .x{display:inline}}
+.c{min-height:122px;padding:6px 6px 8px}.hn{display:block}.chip{padding:1px 6px;line-height:19px;font-size:14px}.chip .t,.chip .x{display:inline}}
 @media(min-width:960px){.c{min-height:132px}}
 @media(max-width:599px){.wk,#grid{margin-inline:calc(var(--g) * -1)}#grid{border-left:0}.c:nth-child(7n){border-right:0}}
 
@@ -451,7 +451,7 @@ function renderCal(days) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
     const k = ymd(d), w = d.getDay(), hn = hol(k), evs = days.get(k) || [];
     const cls = ['c', d.getMonth() !== view.m && 'out', w === 0 && 'sun', w === 6 && 'sat', hn && 'hol', k === td && 'today', k === sel && 'sel', k < td && 'past'].filter(Boolean).join(' ');
-    const chips = evs.slice(0, 3).map(e => `<span class="chip${e.time ? '' : ' nt'}">${e.time ? `<span class="t">${esc(e.time)}</span> ` : ''}<span class="x">${esc([e.place, e.name].filter(Boolean).join(' '))}</span></span>`).join('');
+    const chips = evs.slice(0, 3).map(e => { const who = e.name || e.place || e.purpose; return `<span class="chip${e.time ? '' : ' nt'}" title="${esc([e.time, e.place, e.name, e.purpose].filter(Boolean).join(' '))}">${e.time ? `<span class="t">${esc(e.time)}</span> ` : ''}${who ? `<span class="x">${esc(who)}</span>` : ''}</span>`; }).join('');
     const more = evs.length > 3 ? `<span class="more">+${evs.length - 3}</span>` : '';
     h += `<button type="button" class="${cls}" data-d="${k}" aria-label="${esc(label(k))}${hn ? ' ' + esc(hn) : ''}, 일정 ${evs.length}개"${k === sel ? ' aria-pressed="true"' : ''}><span class="top"><span class="n">${d.getDate()}</span><span class="hn">${esc(hn)}</span></span>${chips}${more}</button>`;
   }
