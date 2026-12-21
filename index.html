@@ -140,7 +140,7 @@ dialog::backdrop{background:rgba(10,12,30,.5)}
       </div>
       <div id="pv" aria-live="polite"></div>
       <div class="foot">
-        <span>날짜 · 시간 · 지역 · 이름 · 목적 순서로 쓰고 Enter. 날짜를 빼면 선택한 날, ‘23일’만 쓰면 보고 있는 달로 들어가요. 빈칸은 ‘-’나 ‘(공란)’·‘(비움)’으로 써요. 여러 줄도 한 번에 추가되고, 날짜 없는 줄은 위 줄의 날짜로 들어가요. 같은 날 일정은 쉼표로 이어 써도 돼요. 회의 같은 일정은 시간 앞에 ‘기타’를 쓰면 내용이 모두 이름에 들어가요.</span>
+        <span>날짜 · 시간 · 지역 · 이름 · 목적 순서로 쓰고 Enter. 날짜를 빼면 선택한 날, ‘23일’만 쓰면 보고 있는 달로 들어가요. 빈칸은 ‘-’, ‘(공란)’, ‘(장소x)’, 시간이 없으면 ‘시간x’로 써요. 여러 줄도 한 번에 추가되고, 날짜 없는 줄은 위 줄의 날짜로 들어가요. 같은 날 일정은 쉼표로 이어 써도 돼요. 회의 같은 일정은 시간 앞에 ‘기타’를 쓰면 내용이 모두 이름에 들어가요.</span>
         <span id="st">준비 중</span>
       </div>
     </div>
@@ -269,7 +269,10 @@ function readTime(s) {
   return { t: `${pad(h)}:${pad(mi)}`, h, len: off + m[0].length };
 }
 function parseLine(raw, base) {
-  let s = raw.replace(/：/g, ':').replace(/[～〜]/g, '~').replace(/[(（][^)）]*(?:공란|비움|빈칸|없음)[^)）]*[)）]|[(（]\s*[)）]/g, ' - ').replace(/\s+/g, ' ').trim();
+  let s = raw.replace(/：/g, ':').replace(/[～〜]/g, '~')
+    .replace(/[(（]?\s*시간\s*(?:[xX×]|없음|미정)\s*[)）]?/g, ' ') /* '시간x'·'(시간없음)': 시간 없음 */
+    .replace(/[(（][^)）]*(?:공란|비움|빈칸|없음)[^)）]*[)）]|[(（]\s*[xX×]?\s*[)）]|[(（]?\s*(?:장소|지역|이름|목적)\s*(?:[xX×]|없음)\s*[)）]?/g, ' - ') /* '(공란)'·'(장소x)'·'-': 빈칸 */
+    .replace(/\s+/g, ' ').trim();
   if (!s) return null;
   const o = { raw: raw.trim() };
   let m, y, mo, d, date = '', given = true, warn = '', etc = false;
@@ -328,6 +331,8 @@ function parseLine(raw, base) {
     const blank = x => /^[-–_]$/.test(x || '') ? '' : (x || ''); /* '-'·'(공란)'은 빈칸 */
     if (parts.length === 1) name = blank(parts[0]).slice(0, 200); /* 한 단어뿐이면(이삿날, 강의3회차) 이름에 */
     else { place = blank(parts[0]).slice(0, 100); name = blank(parts[1]).slice(0, 200); purpose = parts.slice(2).map(blank).filter(Boolean).join(' ').slice(0, 200); }
+    const glued = !purpose && name.match(/^(.+?)\s*(\d+차)$/); /* '오은경1차' → 이름 오은경, 목적 1차 */
+    if (glued) { name = glued[1]; purpose = glued[2]; }
   }
   if (!time && !place && !name) return { ...o, err: '시간이나 내용을 적어 주세요' };
   return { ...o, date, given, time, end, place, name, purpose, warn, etc };
