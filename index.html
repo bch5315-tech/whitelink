@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>스케줄러</title>
 <meta name="claude:search" content="한 줄로 일정을 적으면 날짜와 시간에 맞춰 자동으로 들어가는 월간 달력 스케줄러입니다. 날짜, 시간, 지역, 이름, 목적 순서로 쓰면 해당 날짜에 시간순으로 정리되고, 달력은 일요일이 맨 왼쪽입니다. 날짜를 누르면 그날 일정이 목록으로 보이고 수정, 삭제, 검색, 복사를 할 수 있습니다. 일정표, 다이어리, 플래너, calendar planner.">
 <meta name="theme-color" content="#5a6b84">
@@ -16,7 +16,7 @@
 --bg:light-dark(#f7f6f2,#1a1b1e);--ink:light-dark(#2b2c30,#dcdbd6);--mute:light-dark(#72757d,#9c9ea5);
 --line:light-dark(#e2e0d9,#2e3035);--soft:light-dark(#efede7,#222428);
 --acc:light-dark(#526580,#a4b5cf);--btn:light-dark(#526580,#55688a);--band:light-dark(#5a6b84,#283140);
---box:light-dark(#ffffff,#24272d);--chip:light-dark(#e5e9ef,#2b333f);--chipk:light-dark(#34445b,#cbd5e3);
+--box:light-dark(#ffffff,#24272d);--chip:light-dark(#e2e8f0,#2c3544);--chipk:light-dark(#1d2b40,#e3e9f3);--pastk:light-dark(#53575f,#aeb0b6);
 --sun:light-dark(#bf5248,#de8b82);--sat:light-dark(#4f6d9a,#97afd6);
 --serif:"Spectral","Noto Serif KR",Georgia,serif;--sans:"Inter","Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -81,16 +81,23 @@ main.in{display:grid;gap:28px;padding-top:18px;padding-bottom:48px}
 .c.out{background:var(--soft)}.c.out>*{opacity:.45}
 .c.today .n{background:var(--btn);color:#fff}
 .c.sel{box-shadow:inset 0 0 0 2px var(--acc)}
-.chip{display:block;font-size:13px;line-height:17px;padding:1px 3px;border-radius:5px;background:var(--chip);color:var(--chipk);white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.chip .l{display:block}.chip .t{font-weight:600}
-.c.past .chip{background:var(--soft);color:var(--mute)}
+.chip{display:block;font-weight:500;font-size:13px;line-height:17px;padding:1px 3px;border-radius:5px;background:var(--chip);color:var(--chipk);white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.chip .l{display:block}.chip .t{font-weight:700}
+.c.past .chip{background:var(--soft);color:var(--pastk)}
 .more{font-size:13px;line-height:18px;color:var(--mute);padding:0 3px}
 @media(min-width:600px){
 .c{min-height:122px;padding:6px 6px 8px}.hn{display:block}.chip{padding:2px 6px;line-height:19px;font-size:14px}}
 @media(min-width:960px){.c{min-height:132px}}
 @media(max-width:599px){.wk,#grid{margin-inline:calc(var(--g) * -1)}#grid{border-left:0}.c:nth-child(7n){border-right:0}
-.c{padding:3px 0 4px;min-height:84px}.top{min-height:28px}.n{width:26px;height:26px;font-size:15px}
-.chip{font-size:10.5px;line-height:13px;padding:1px 1px;border-radius:3px;letter-spacing:-.035em;font-variant-numeric:normal}}
+.c{padding:2px 1px 3px;min-height:0;gap:1.5px}.top{min-height:17px;padding-left:1px}.n{width:18px;height:18px;font-size:12.5px}
+.chip{font-size:var(--fs,10.5px);line-height:1.25;padding:1px 1.5px;border-radius:3px;letter-spacing:-.02em;overflow-wrap:normal;font-variant-numeric:normal}
+#grid{min-height:var(--gh,0)}#grid.brk .chip{overflow-wrap:anywhere}
+claude-header{min-height:44px;gap:8px}h1{font-size:19px;flex:none}#s{height:34px;width:min(150px,36vw);margin-left:auto}
+claude-header #st{position:static;font-size:11px;line-height:1.2;opacity:.85;flex:1;overflow:hidden;text-overflow:ellipsis}
+.box{padding:4px 4px 4px 12px;border-radius:12px}.entry{padding:0 0 8px}
+main.in{padding-top:6px}.mh{margin-bottom:2px}.mh h2{font-size:22px}.ib{height:40px;min-width:40px}
+.wk div{padding:3px 0;font-size:12px}
+main #help{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}}
 
 .dh{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px;scroll-margin-top:12px}
 .dh div{flex:1 1 200px}
@@ -504,11 +511,31 @@ function renderCal(days) {
       const t = e.time ? `<b class="t">${esc(e.time)}</b>` : '';
       const rest = [e.name, e.purpose].filter(Boolean).map(esc).join(' ');
       const lines = e.place ? [[t, esc(e.place)], [rest]] : [[t, rest]]; /* 지역이 있으면 1줄: 시간 지역, 2줄: 이름 목적 */
-      return `<span class="chip" title="${esc([e.time, e.place, e.name, e.purpose].filter(Boolean).join(' '))}">${lines.map(l => l.filter(Boolean).join(' ')).filter(Boolean).map(l => `<span class="l">${l}</span>`).join('')}</span>`;
+      return `<span class="chip" data-id="${esc(e.id)}" title="${esc([e.time, e.place, e.name, e.purpose].filter(Boolean).join(' '))}">${lines.map(l => l.filter(Boolean).join(' ')).filter(Boolean).map(l => `<span class="l">${l}</span>`).join('')}</span>`;
     }).join('');
     h += `<button type="button" class="${cls}" data-d="${k}" aria-label="${esc(label(k))}${hn ? ' ' + esc(hn) : ''}, 일정 ${evs.length}개"${k === sel ? ' aria-pressed="true"' : ''}><span class="top"><span class="n">${d.getDate()}</span><span class="hn">${esc(hn)}</span></span>${chips}</button>`;
   }
   $('grid').innerHTML = h;
+  fit();
+}
+/* 휴대폰: 달력이 화면 아래까지 딱 맞게. 일정이 많아 넘치면 글자를 조금씩 줄임 */
+const PHONE = matchMedia('(max-width: 599px)');
+let fitW = 0, fitH = 0;
+function fit() {
+  const g = $('grid');
+  if (!PHONE.matches) { g.style.removeProperty('--gh'); g.style.removeProperty('--fs'); return; }
+  if (innerWidth !== fitW) { fitW = innerWidth; fitH = innerHeight; }
+  const pv = $('pv'), extra = (pv.offsetHeight ? pv.offsetHeight + 10 : 0) + Math.max(0, $('q').offsetHeight - 44); /* 입력 미리보기·여러 줄 입력으로 잠깐 늘어난 높이는 빼고 계산 */
+  const avail = Math.max(320, Math.floor(fitH - (g.getBoundingClientRect().top + scrollY - extra) - 4));
+  g.style.setProperty('--gh', avail + 'px');
+  g.classList.remove('brk');
+  const ls = g.getElementsByClassName('l');
+  const wide = () => { for (const l of ls) if (l.scrollWidth > l.clientWidth + .5) return true; return false; };
+  for (let fs = 11; fs >= 8.5; fs -= .5) {
+    g.style.setProperty('--fs', fs + 'px');
+    if (g.offsetHeight <= avail + 1 && !wide()) return;
+  }
+  if (wide()) g.classList.add('brk');
 }
 function row(e, td) {
   const isNew = flash.has(e.id);
@@ -625,8 +652,20 @@ $('grid').addEventListener('click', e => {
   if (!b) return;
   if ($('s').value) $('s').value = '';
   goto(b.dataset.d);
-  reveal();
+  if (innerWidth >= 960) return;
+  const ch = e.target.closest('.chip[data-id]');
+  if (ch) openEdit(ch.dataset.id);
+  else if (!PHONE.matches) reveal();
 });
+function place() {
+  const foot = document.querySelector('.foot');
+  if (PHONE.matches) { document.querySelector('claude-header h1').after($('st')); document.querySelector('main.in').append($('help')); foot.hidden = true; }
+  else { foot.prepend($('help')); foot.append($('st')); foot.hidden = false; }
+}
+place();
+PHONE.addEventListener('change', () => { place(); fit(); });
+addEventListener('resize', () => { if (innerWidth !== fitW) fit(); });
+document.fonts?.ready.then(fit);
 $('list').addEventListener('click', e => {
   const g = e.target.closest('[data-go]');
   if (g) { $('s').value = ''; goto(g.dataset.go); return; }
