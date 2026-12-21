@@ -140,7 +140,7 @@ dialog::backdrop{background:rgba(10,12,30,.5)}
       </div>
       <div id="pv" aria-live="polite"></div>
       <div class="foot">
-        <span>날짜 · 시간 · 지역 · 이름 · 목적 순서로 쓰고 Enter. 날짜를 빼면 선택한 날, ‘23일’만 쓰면 보고 있는 달로 들어가요. 빈칸은 ‘-’나 ‘(공란)’·‘(비움)’으로 써요. 여러 줄이나, 같은 날 일정을 쉼표로 이어 써도 한 번에 추가돼요. 회의 같은 일정은 시간 앞에 ‘기타’를 쓰면 내용이 모두 이름에 들어가요.</span>
+        <span>날짜 · 시간 · 지역 · 이름 · 목적 순서로 쓰고 Enter. 날짜를 빼면 선택한 날, ‘23일’만 쓰면 보고 있는 달로 들어가요. 빈칸은 ‘-’나 ‘(공란)’·‘(비움)’으로 써요. 여러 줄도 한 번에 추가되고, 날짜 없는 줄은 위 줄의 날짜로 들어가요. 같은 날 일정은 쉼표로 이어 써도 돼요. 회의 같은 일정은 시간 앞에 ‘기타’를 쓰면 내용이 모두 이름에 들어가요.</span>
         <span id="st">준비 중</span>
       </div>
     </div>
@@ -326,7 +326,8 @@ function parseLine(raw, base) {
   else {
     const parts = /[,，\/·|]/.test(s) ? s.split(/\s*[,，\/·|]\s*/).filter(Boolean) : s.split(' ').filter(Boolean);
     const blank = x => /^[-–_]$/.test(x || '') ? '' : (x || ''); /* '-'·'(공란)'은 빈칸 */
-    place = blank(parts[0]).slice(0, 100); name = blank(parts[1]).slice(0, 200); purpose = parts.slice(2).map(blank).filter(Boolean).join(' ').slice(0, 200);
+    if (parts.length === 1) name = blank(parts[0]).slice(0, 200); /* 한 단어뿐이면(이삿날, 강의3회차) 이름에 */
+    else { place = blank(parts[0]).slice(0, 100); name = blank(parts[1]).slice(0, 200); purpose = parts.slice(2).map(blank).filter(Boolean).join(' ').slice(0, 200); }
   }
   if (!time && !place && !name) return { ...o, err: '시간이나 내용을 적어 주세요' };
   return { ...o, date, given, time, end, place, name, purpose, warn, etc };
@@ -334,18 +335,21 @@ function parseLine(raw, base) {
 
 /* 한 줄에 쉼표로 이어 쓴 일정: '14일 10시 속초 정대현 1차, 12시 강릉 전한조 2차' → 같은 날짜로 나눔 */
 const SEG = /\s*[,，]\s*(?=(?:기타\s*[)）\]:：]?\s*)?(?:오전|오후|아침|낮|저녁|밤|새벽|am|pm)?\s*\d{1,2}\s*(?:시|:))/i;
+const OWN_DATE = /^\s*(?:[(（\[]?\s*기타\s*[)）\]:：]?\s*)?(?:오늘|내일|모레|글피|\d{4}\s*[.\-\/년]|\d{1,2}\s*월|\d{1,2}\s*[.\/]\s*\d|\d{1,2}\s*일)/;
 function parseAll(text) {
   const out = [];
+  let carry = ''; /* 날짜 없는 줄은 바로 위 줄의 날짜를 이어받음 */
   for (const line of text.split('\n')) {
-    let base = '';
-    line.split(SEG).forEach((seg, i) => {
-      const p = parseLine(seg, i ? base : '');
+    let base = carry;
+    line.split(SEG).forEach(seg => {
+      const p = parseLine(seg, base);
       if (!p) return;
-      if (i === 0 && !p.err) base = p.date;
-      const d = i && base ? fromYmd(base) : null;
+      if (!p.err) base = p.date;
+      const d = p.err && base && !OWN_DATE.test(seg) ? fromYmd(base) : null;
       p.keep = d ? `${d.getMonth() + 1}월${d.getDate()}일 ${seg.trim()}` : seg.trim();
       out.push(p);
     });
+    carry = base;
   }
   return out;
 }
