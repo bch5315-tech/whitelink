@@ -74,12 +74,12 @@ main.in{display:grid;gap:28px;padding-top:18px;padding-bottom:48px}
 .c.out{background:var(--soft)}.c.out>*{opacity:.45}
 .c.today .n{background:var(--btn);color:#fff}
 .c.sel{box-shadow:inset 0 0 0 2px var(--acc)}
-.chip{display:block;font-size:13px;line-height:17px;padding:1px 3px;border-radius:5px;background:var(--chip);color:var(--chipk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.chip .t{font-weight:600;display:block}.chip .x{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;white-space:normal;word-break:break-all;overflow-wrap:anywhere}
+.chip{display:block;font-size:13px;line-height:17px;padding:1px 3px;border-radius:5px;background:var(--chip);color:var(--chipk);white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.chip .l{display:block}.chip .t{font-weight:600}
 .c.past .chip{background:var(--soft);color:var(--mute)}
 .more{font-size:13px;line-height:18px;color:var(--mute);padding:0 3px}
 @media(min-width:600px){
-.c{min-height:122px;padding:6px 6px 8px}.hn{display:block}.chip{padding:1px 6px;line-height:19px;font-size:14px}.chip{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.chip .t,.chip .x{display:inline}.chip .x{word-break:keep-all;-webkit-line-clamp:none;line-clamp:none}}
+.c{min-height:122px;padding:6px 6px 8px}.hn{display:block}.chip{padding:2px 6px;line-height:19px;font-size:14px}}
 @media(min-width:960px){.c{min-height:132px}}
 @media(max-width:599px){.wk,#grid{margin-inline:calc(var(--g) * -1)}#grid{border-left:0}.c:nth-child(7n){border-right:0}.c{padding:4px 1px 5px}.chip{padding:1px 2px;letter-spacing:-.02em}}
 
@@ -470,9 +470,13 @@ function renderCal(days) {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
     const k = ymd(d), w = d.getDay(), hn = hol(k), evs = days.get(k) || [];
     const cls = ['c', d.getMonth() !== view.m && 'out', w === 0 && 'sun', w === 6 && 'sat', hn && 'hol', k === td && 'today', k === sel && 'sel', k < td && 'past'].filter(Boolean).join(' ');
-    const chips = evs.slice(0, 3).map(e => { const who = e.name || e.place || e.purpose; return `<span class="chip${e.time ? '' : ' nt'}" title="${esc([e.time, e.place, e.name, e.purpose].filter(Boolean).join(' '))}">${e.time ? `<span class="t">${esc(e.time)}</span> ` : ''}${who ? `<span class="x">${esc(who)}</span>` : ''}</span>`; }).join('');
-    const more = evs.length > 3 ? `<span class="more">+${evs.length - 3}</span>` : '';
-    h += `<button type="button" class="${cls}" data-d="${k}" aria-label="${esc(label(k))}${hn ? ' ' + esc(hn) : ''}, 일정 ${evs.length}개"${k === sel ? ' aria-pressed="true"' : ''}><span class="top"><span class="n">${d.getDate()}</span><span class="hn">${esc(hn)}</span></span>${chips}${more}</button>`;
+    const chips = evs.map(e => {
+      const t = e.time ? `<b class="t">${esc(e.time)}</b>` : '';
+      const rest = [e.name, e.purpose].filter(Boolean).map(esc).join(' ');
+      const lines = e.place ? [[t, esc(e.place)], [rest]] : [[t, rest]]; /* 지역이 있으면 1줄: 시간 지역, 2줄: 이름 목적 */
+      return `<span class="chip" title="${esc([e.time, e.place, e.name, e.purpose].filter(Boolean).join(' '))}">${lines.map(l => l.filter(Boolean).join(' ')).filter(Boolean).map(l => `<span class="l">${l}</span>`).join('')}</span>`;
+    }).join('');
+    h += `<button type="button" class="${cls}" data-d="${k}" aria-label="${esc(label(k))}${hn ? ' ' + esc(hn) : ''}, 일정 ${evs.length}개"${k === sel ? ' aria-pressed="true"' : ''}><span class="top"><span class="n">${d.getDate()}</span><span class="hn">${esc(hn)}</span></span>${chips}</button>`;
   }
   $('grid').innerHTML = h;
 }
