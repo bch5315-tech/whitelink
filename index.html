@@ -258,9 +258,9 @@ function readTime(s) {
   if (a) { ap = a[1].toLowerCase(); off = a[0].length; }
   const r = s.slice(off);
   let m, h, mi = 0;
-  if ((m = r.match(/^(\d{1,2})\s*:\s*(\d{2})(?!\d)/))) { h = +m[1]; mi = +m[2]; }
+  if ((m = r.match(/^(\d{1,2})\s*:\s*(\d{2})(?!\d)(?:\s*분(?=$|\s|[~\-–]))?/))) { h = +m[1]; mi = +m[2]; }
   else if ((m = r.match(/^(\d{1,2})\s*시(?:\s*(\d{1,2})\s*분|\s*(반))?/))) { h = +m[1]; mi = m[2] ? +m[2] : m[3] ? 30 : 0; }
-  else if ((m = r.match(/^(\d{1,2})(\d{2})(?=$|\s|[~\-–])/))) { h = +m[1]; mi = +m[2]; }
+  else if ((m = r.match(/^(\d{1,2})(\d{2})(?:\s*분(?=$|\s|[~\-–]))?(?=$|\s|[~\-–])/))) { h = +m[1]; mi = +m[2]; }
   else return null;
   if (/오후|저녁|밤|pm/.test(ap) && h < 12) h += 12;
   else if (ap === '낮' && h < 7) h += 12;
