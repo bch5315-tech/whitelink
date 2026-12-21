@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>스케줄러</title>
 <meta name="claude:search" content="한 줄로 일정을 적으면 날짜와 시간에 맞춰 자동으로 들어가는 월간 달력 스케줄러입니다. 날짜, 시간, 지역, 이름, 목적 순서로 쓰면 해당 날짜에 시간순으로 정리되고, 달력은 일요일이 맨 왼쪽입니다. 날짜를 누르면 그날 일정이 목록으로 보이고 수정, 삭제, 검색, 복사를 할 수 있습니다. 일정표, 다이어리, 플래너, calendar planner.">
 <meta name="theme-color" content="#1d2bd8">
@@ -48,7 +48,14 @@ h1{font:600 26px/1.05 var(--serif);margin:0;flex:1;letter-spacing:-.01em}
 .k.d{background:#fff;color:#1520b0;font-weight:700}
 .pl.err{color:#ffd9d4}
 .pl .w{color:#ffe2a8}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-size:13px;margin-top:10px;opacity:.9}
+.foot{position:relative;font-size:13px;margin-top:8px;opacity:.92;min-height:30px}
+#help summary{display:inline-flex;align-items:center;gap:7px;min-height:30px;cursor:pointer;font-weight:600;list-style:none;-webkit-tap-highlight-color:transparent}
+#help summary::-webkit-details-marker{display:none}
+#help summary::after{content:"";width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:translateY(-2px) rotate(45deg)}
+#help[open] summary::after{transform:translateY(1px) rotate(-135deg)}
+#help ul{margin:2px 0 4px;padding-left:17px;display:grid;gap:3px;line-height:1.5}
+#help b{font-weight:700}
+#st{position:absolute;top:0;right:0;white-space:nowrap;line-height:30px}
 #st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
 #st.warn{color:#ffd9d4}
 
@@ -108,7 +115,7 @@ main.in{display:grid;gap:28px;padding-top:18px;padding-bottom:48px}
 .empty{color:var(--mute);padding:22px 4px;font-size:15px}
 .empty b{color:var(--ink);font-weight:600}
 
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.25);width:max-content;max-width:calc(100vw - 32px)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.25);width:max-content;max-width:calc(100vw - 32px)}
 #toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:36px;padding:0 8px}
 
 dialog{border:0;border-radius:16px;padding:0;width:min(460px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.35)}
@@ -135,12 +142,22 @@ dialog::backdrop{background:rgba(10,12,30,.5)}
     </claude-header>
     <div class="entry">
       <div class="box">
-        <textarea id="q" rows="1" placeholder="5일 15시30분 강남 홍길동 2차" aria-label="일정 한 줄 입력" autocomplete="off" enterkeyhint="done"></textarea>
+        <textarea id="q" rows="1" placeholder="5일 15시30분 강남 홍길동 2차" aria-label="일정 한 줄 입력" autocomplete="off" enterkeyhint="enter"></textarea>
         <button id="add" type="button">추가</button>
       </div>
       <div id="pv" aria-live="polite"></div>
       <div class="foot">
-        <span>날짜 · 시간 · 지역 · 이름 · 목적 순서로 쓰고 Enter. 날짜를 빼면 선택한 날, ‘23일’만 쓰면 보고 있는 달로 들어가요. 빈칸은 ‘-’, ‘(공란)’, ‘(장소x)’, 시간이 없으면 ‘시간x’로 써요. 여러 줄도 한 번에 추가되고, 날짜 없는 줄은 위 줄의 날짜로 들어가요. 같은 날 일정은 쉼표로 이어 써도 돼요. 회의 같은 일정은 시간 앞에 ‘기타’를 쓰면 내용이 모두 이름에 들어가요.</span>
+        <details id="help">
+          <summary>입력 방법</summary>
+          <ul>
+            <li><b>날짜 · 시간 · 지역 · 이름 · 목적</b> 순서로 써요</li>
+            <li>날짜를 빼면 선택한 날, ‘23일’만 쓰면 보고 있는 달로 들어가요</li>
+            <li>빈칸은 ‘-’, ‘(공란)’, ‘(장소x)’, 시간이 없으면 ‘시간x’</li>
+            <li>여러 줄을 한 번에 넣을 수 있어요. 날짜 없는 줄은 위 줄의 날짜로, 같은 날 일정은 쉼표로 이어 써도 돼요</li>
+            <li>회의 같은 일정은 시간 앞에 ‘기타’ → 내용이 모두 이름에 들어가요</li>
+            <li id="hk">Enter로 추가, Shift+Enter로 줄바꿈</li>
+          </ul>
+        </details>
         <span id="st">준비 중</span>
       </div>
     </div>
@@ -574,6 +591,7 @@ function submit() {
   $('q').value = keep.join('\n');
   autosize();
   preview();
+  if (TOUCH && !keep.length) $('q').blur();
   toast(added.length === 1 ? `${label(last.date)}에 추가했어요` : `${added.length}개를 추가했어요`, () => { for (const e of added) del(e.id); });
 }
 function openEdit(id) {
@@ -587,9 +605,21 @@ function openEdit(id) {
 
 /* ---------- 이벤트 ---------- */
 $('q').addEventListener('input', () => { autosize(); preview(); });
+// 휴대폰(터치)에서는 줄바꿈 키가 다음 줄, 저장은 ‘추가’ 버튼. PC는 Enter로 바로 추가.
+const TOUCH = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+if (TOUCH) $('hk').textContent = '줄바꿈 키로 다음 줄을 쓰고, ‘추가’를 누르면 한 번에 들어가요';
 $('q').addEventListener('keydown', e => {
+  if (TOUCH) return;
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submit(); }
 });
+// 입력 방법: 넓은 화면은 펼치고 휴대폰은 접어 둠. 직접 열고 닫은 상태는 기억.
+{
+  const HK = 'whitelink.help';
+  let saved = null;
+  try { saved = localStorage.getItem(HK); } catch {}
+  $('help').open = saved ? saved === '1' : matchMedia('(min-width: 600px)').matches;
+  $('help').addEventListener('toggle', () => { try { localStorage.setItem(HK, $('help').open ? '1' : '0'); } catch {} });
+}
 $('add').addEventListener('click', submit);
 $('s').addEventListener('input', () => renderDay(byDay()));
 $('prev').addEventListener('click', () => shift(-1));
