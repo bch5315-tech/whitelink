@@ -243,6 +243,7 @@ const LK = 'whitelink.schedule.v1';
 
 /* ---------- 한 줄 해석 ---------- */
 const REL = { 오늘: 0, 내일: 1, 모레: 2, 글피: 3 };
+const PURPOSE = /^(?:\d+차|식사|점심|저녁|미팅|회의|청약|상담|계약|개척|방문|면담|교육)$/;
 function okDate(y, m, d) { const x = new Date(y, m - 1, d); return x.getFullYear() === y && x.getMonth() === m - 1 && x.getDate() === d; }
 function pickYear(m) {
   let best = view.y, bd = 1e9;
@@ -325,11 +326,12 @@ function parseLine(raw, base) {
   s = s.trim();
   if ((m = s.match(ETC))) { etc = true; s = s.slice(m[0].length).trim(); }
   let place = '', name = '', purpose = '';
-  if (etc) name = s.slice(0, 200); /* 기타: 지역·목적은 비우고 남은 글자를 모두 이름에 */
+  if (etc) name = s.replace(/(?:^|\s)[-–_](?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200); /* 기타: 지역·목적은 비우고 남은 글자를 모두 이름에 */
   else {
     const parts = /[,，\/·|]/.test(s) ? s.split(/\s*[,，\/·|]\s*/).filter(Boolean) : s.split(' ').filter(Boolean);
     const blank = x => /^[-–_]$/.test(x || '') ? '' : (x || ''); /* '-'·'(공란)'은 빈칸 */
     if (parts.length === 1) name = blank(parts[0]).slice(0, 200); /* 한 단어뿐이면(이삿날, 강의3회차) 이름에 */
+    else if (parts.length === 2 && PURPOSE.test(parts[1])) { name = blank(parts[0]).slice(0, 200); purpose = parts[1]; } /* '김건우 식사' → 이름 + 목적 */
     else { place = blank(parts[0]).slice(0, 100); name = blank(parts[1]).slice(0, 200); purpose = parts.slice(2).map(blank).filter(Boolean).join(' ').slice(0, 200); }
     const glued = !purpose && name.match(/^(.+?)\s*(\d+차)$/); /* '오은경1차' → 이름 오은경, 목적 1차 */
     if (glued) { name = glued[1]; purpose = glued[2]; }
