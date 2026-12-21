@@ -84,7 +84,8 @@ main.in{display:grid;gap:28px;padding-top:18px;padding-bottom:48px}
 .c3{display:block}.m3{display:block}.m2{display:none}}
 
 .dh{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px;scroll-margin-top:12px}
-.dh div{flex:1 1 240px}
+.dh div{flex:1 1 200px}
+.dbtn{display:flex;gap:8px}
 .dh h2{font:600 28px/1.1 var(--serif);margin:0;font-variant-numeric:lining-nums}
 #dsub{font-size:14px;color:var(--mute);min-height:1.4em}
 #dsub .h{color:var(--sun)}
@@ -165,8 +166,7 @@ dialog::backdrop{background:rgba(10,12,30,.5)}
   <section class="day" id="day" aria-live="polite">
     <div class="dh" id="dh">
       <div><h2 id="dt"></h2><div id="dsub"></div></div>
-      <button class="btn" id="copy" type="button">복사</button>
-      <button class="btn" id="here" type="button">이 날에 추가</button>
+      <span class="dbtn"><button class="btn" id="copy" type="button">복사</button><button class="btn" id="here" type="button">이 날에 추가</button></span>
     </div>
     <ul id="list"></ul>
   </section>
