@@ -140,7 +140,7 @@ dialog::backdrop{background:rgba(10,12,30,.5)}
       </div>
       <div id="pv" aria-live="polite"></div>
       <div class="foot">
-        <span>날짜 · 시간 · 지역 · 이름 · 목적 순서로 쓰고 Enter. 날짜를 빼면 선택한 날, ‘23일’만 쓰면 보고 있는 달로 들어가요. 빈칸은 ‘-’나 ‘(공란)’으로 써요. 여러 줄은 한 번에 추가돼요. 회의 같은 일정은 시간 앞에 ‘기타’를 쓰면 내용이 모두 이름에 들어가요.</span>
+        <span>날짜 · 시간 · 지역 · 이름 · 목적 순서로 쓰고 Enter. 날짜를 빼면 선택한 날, ‘23일’만 쓰면 보고 있는 달로 들어가요. 빈칸은 ‘-’나 ‘(공란)’·‘(비움)’으로 써요. 여러 줄은 한 번에 추가돼요. 회의 같은 일정은 시간 앞에 ‘기타’를 쓰면 내용이 모두 이름에 들어가요.</span>
         <span id="st">준비 중</span>
       </div>
     </div>
@@ -269,11 +269,11 @@ function readTime(s) {
   return { t: `${pad(h)}:${pad(mi)}`, h, len: off + m[0].length };
 }
 function parseLine(raw) {
-  let s = raw.replace(/：/g, ':').replace(/[～〜]/g, '~').replace(/\([^)]*공란[^)]*\)|\(\s*\)/g, ' - ').replace(/\s+/g, ' ').trim();
+  let s = raw.replace(/：/g, ':').replace(/[～〜]/g, '~').replace(/[(（][^)）]*(?:공란|비움|빈칸|없음)[^)）]*[)）]|[(（]\s*[)）]/g, ' - ').replace(/\s+/g, ' ').trim();
   if (!s) return null;
   const o = { raw: raw.trim() };
   let m, y, mo, d, date = '', given = true, warn = '', etc = false;
-  const ETC = /^기타(?=$|\s|\d)\s*/;
+  const ETC = /^[(（\[]?\s*기타\s*(?:[)）\]:：]|(?=$|\s|\d))\s*/;
   if ((m = s.match(ETC))) { etc = true; s = s.slice(m[0].length); }
   if ((m = s.match(/^(오늘|내일|모레|글피)(?=$|\s|\d)\s*/))) {
     const t = today(); t.setDate(t.getDate() + REL[m[1]]); date = ymd(t);
