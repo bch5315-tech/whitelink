@@ -32,7 +32,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .band :focus-visible{outline-color:#fff}
 claude-header{display:flex;align-items:center;gap:10px;min-height:64px;--claude-color:#fff;--claude-background:rgba(255,255,255,.14);--claude-radius:10px}
 h1{font:600 26px/1.05 var(--serif);margin:0;flex:1;letter-spacing:-.01em}
-#s{width:min(240px,42vw);height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;padding:0 12px;font-size:16px}
+#s{width:min(180px,30vw);height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;padding:0 12px;font-size:16px}
 #s::placeholder{color:rgba(255,255,255,.72)}
 .entry{padding:2px 0 18px}
 .box{display:flex;gap:8px;align-items:flex-end;background:var(--box);color:var(--ink);border-radius:14px;padding:6px 6px 6px 14px}
@@ -92,15 +92,24 @@ main.in{display:grid;gap:28px;padding-top:18px;padding-bottom:48px}
 .c{padding:2px 1px 3px;min-height:0;gap:1.5px}.top{min-height:17px;padding-left:1px}.n{width:18px;height:18px;font-size:12.5px}
 .chip{font-size:var(--fs,10.5px);line-height:1.25;padding:1px 1.5px;border-radius:3px;letter-spacing:-.02em;overflow-wrap:normal;font-variant-numeric:normal}
 #grid{min-height:var(--gh,0)}#grid.brk .chip{overflow-wrap:anywhere}
-claude-header{min-height:44px;gap:8px}h1{font-size:19px;flex:none}#s{height:34px;width:min(150px,36vw);margin-left:auto}
+claude-header{min-height:44px;gap:8px}h1{font-size:19px;flex:none}#s{height:34px;width:96px;margin-left:auto;padding:0 10px}claude-header #hb{display:inline-grid}
 claude-header #st{position:static;font-size:11px;line-height:1.2;opacity:.85;flex:1;overflow:hidden;text-overflow:ellipsis}
 .box{padding:4px 4px 4px 12px;border-radius:12px}.entry{padding:0 0 8px}
-main.in{padding-top:6px}.mh{margin-bottom:2px}.mh h2{font-size:22px}.ib{height:40px;min-width:40px}
-.wk div{padding:3px 0;font-size:12px}
-main #help{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}}
+main.in{padding-top:6px;padding-bottom:0}.mh{margin-bottom:2px}.mh h2{font-size:22px}.ib{height:40px;min-width:40px}
+.wk div{padding:3px 0;font-size:12px}}
 
 .dh{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px;scroll-margin-top:12px}
 .dh div{flex:1 1 200px}
+#hb,#dclose{display:none}
+#hb{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:16px;place-items:center}
+#ddlg{width:min(520px,calc(100vw - 24px));max-height:min(82dvh,680px);padding:0;outline:0}
+#ddlg .day{padding:16px 16px 10px;position:relative}
+#ddlg .dh{padding-right:48px}#ddlg .dh h2{font-size:24px}
+#ddlg #dclose{display:inline-grid;position:absolute;top:12px;right:12px}
+#hdlg{width:min(460px,calc(100vw - 24px));padding:0;outline:0}
+#hdlg .hp{padding:14px 18px 16px;position:relative;font-size:15px}
+#hdlg #hclose{position:absolute;top:10px;right:10px}
+#hdlg summary{pointer-events:none;font-size:18px;min-height:44px}#hdlg summary::after{display:none}
 .dbtn{display:flex;gap:8px}
 .dh h2{font:600 28px/1.1 var(--serif);margin:0;font-variant-numeric:lining-nums}
 #dsub{font-size:14px;color:var(--mute);min-height:1.4em}
@@ -147,7 +156,8 @@ dialog::backdrop{background:rgba(10,12,30,.5)}
   <div class="in">
     <claude-header>
       <h1>스케줄러</h1>
-      <input id="s" type="search" placeholder="검색" aria-label="일정 검색" autocomplete="off">
+      <input id="s" type="search" placeholder="검색" aria-label="일정 검색" autocomplete="off" enterkeyhint="search">
+      <button id="hb" type="button" aria-label="입력 방법">?</button>
     </claude-header>
     <div class="entry">
       <div class="box">
@@ -193,10 +203,14 @@ dialog::backdrop{background:rgba(10,12,30,.5)}
     <div class="dh" id="dh">
       <div><h2 id="dt"></h2><div id="dsub"></div></div>
       <span class="dbtn"><button class="btn" id="copy" type="button">복사</button><button class="btn" id="here" type="button">이 날에 추가</button></span>
+      <button class="ib" id="dclose" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <ul id="list"></ul>
   </section>
 </main>
+
+<dialog id="ddlg" aria-labelledby="dt" autofocus></dialog>
+<dialog id="hdlg" aria-label="입력 방법" autofocus><div class="hp"><button class="ib" id="hclose" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></dialog>
 
 <div id="toast" role="status" hidden><span id="tmsg"></span><button id="tundo" type="button">되돌리기</button></div>
 
@@ -511,7 +525,7 @@ function renderCal(days) {
       const t = e.time ? `<b class="t">${esc(e.time)}</b>` : '';
       const rest = [e.name, e.purpose].filter(Boolean).map(esc).join(' ');
       const lines = e.place ? [[t, esc(e.place)], [rest]] : [[t, rest]]; /* 지역이 있으면 1줄: 시간 지역, 2줄: 이름 목적 */
-      return `<span class="chip" data-id="${esc(e.id)}" title="${esc([e.time, e.place, e.name, e.purpose].filter(Boolean).join(' '))}">${lines.map(l => l.filter(Boolean).join(' ')).filter(Boolean).map(l => `<span class="l">${l}</span>`).join('')}</span>`;
+      return `<span class="chip" title="${esc([e.time, e.place, e.name, e.purpose].filter(Boolean).join(' '))}">${lines.map(l => l.filter(Boolean).join(' ')).filter(Boolean).map(l => `<span class="l">${l}</span>`).join('')}</span>`;
     }).join('');
     h += `<button type="button" class="${cls}" data-d="${k}" aria-label="${esc(label(k))}${hn ? ' ' + esc(hn) : ''}, 일정 ${evs.length}개"${k === sel ? ' aria-pressed="true"' : ''}><span class="top"><span class="n">${d.getDate()}</span><span class="hn">${esc(hn)}</span></span>${chips}</button>`;
   }
@@ -577,6 +591,7 @@ function autosize() { const q = $('q'); q.style.height = '44px'; q.style.height 
 let tt;
 function toast(msg, undo) {
   const t = $('toast'), b = $('tundo');
+  ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(t);
   $('tmsg').textContent = msg;
   b.hidden = !undo;
   b.onclick = () => { t.hidden = true; undo(); };
@@ -596,11 +611,6 @@ function shift(n) {
   const t = today();
   sel = t.getFullYear() === view.y && t.getMonth() === view.m ? ymd(t) : ymd(d);
   render();
-}
-function reveal() {
-  if (innerWidth >= 960) return;
-  const r = $('dh').getBoundingClientRect();
-  if (r.top > innerHeight - 120) $('dh').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
 }
 function submit() {
   const keep = [], added = [];
@@ -644,6 +654,17 @@ $('q').addEventListener('keydown', e => {
 
 $('add').addEventListener('click', submit);
 $('s').addEventListener('input', () => renderDay(byDay()));
+$('s').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 || !SHEET.matches || !$('s').value.trim()) return;
+  e.preventDefault(); $('s').blur(); renderDay(byDay()); openDay();
+});
+$('dclose').addEventListener('click', () => $('ddlg').close());
+$('hb').addEventListener('click', () => $('hdlg').showModal());
+$('hclose').addEventListener('click', () => $('hdlg').close());
+for (const d of [$('ddlg'), $('hdlg')]) {
+  d.addEventListener('click', e => { if (e.target === d) d.close(); }); /* 바깥(어두운 곳)을 누르면 닫기 */
+  d.addEventListener('close', () => { if (d.contains($('toast'))) document.body.append($('toast')); });
+}
 $('prev').addEventListener('click', () => shift(-1));
 $('next').addEventListener('click', () => shift(1));
 $('today').addEventListener('click', () => goto(ymd(today())));
@@ -652,17 +673,19 @@ $('grid').addEventListener('click', e => {
   if (!b) return;
   if ($('s').value) $('s').value = '';
   goto(b.dataset.d);
-  if (innerWidth >= 960) return;
-  const ch = e.target.closest('.chip[data-id]');
-  if (ch) openEdit(ch.dataset.id);
-  else if (!PHONE.matches) reveal();
+  if (SHEET.matches) openDay();
 });
+const SHEET = matchMedia('(max-width: 959px)');
+function openDay() { if (!$('ddlg').open) $('ddlg').showModal(); }
 function place() {
   const foot = document.querySelector('.foot');
-  if (PHONE.matches) { document.querySelector('claude-header h1').after($('st')); document.querySelector('main.in').append($('help')); foot.hidden = true; }
-  else { foot.prepend($('help')); foot.append($('st')); foot.hidden = false; }
+  if (PHONE.matches) { document.querySelector('claude-header h1').after($('st')); $('hdlg').firstElementChild.append($('help')); $('help').open = true; foot.hidden = true; }
+  else { if ($('hdlg').open) $('hdlg').close(); foot.prepend($('help')); foot.append($('st')); $('help').open = false; foot.hidden = false; }
+  if (SHEET.matches) $('ddlg').append($('day'));
+  else { if ($('ddlg').open) $('ddlg').close(); document.querySelector('main.in').append($('day')); }
 }
 place();
+SHEET.addEventListener('change', place);
 PHONE.addEventListener('change', () => { place(); fit(); });
 addEventListener('resize', () => { if (innerWidth !== fitW) fit(); });
 document.fonts?.ready.then(fit);
@@ -672,7 +695,7 @@ $('list').addEventListener('click', e => {
   const b = e.target.closest('[data-id]');
   if (b) openEdit(b.dataset.id);
 });
-$('here').addEventListener('click', () => { scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); $('q').focus(); });
+$('here').addEventListener('click', () => { if ($('ddlg').open) $('ddlg').close(); scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }); $('q').focus(); });
 $('copy').addEventListener('click', async () => {
   const evs = byDay().get(sel) || [];
   const d = fromYmd(sel);
