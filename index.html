@@ -75,11 +75,11 @@ main.in{display:grid;gap:28px;padding-top:18px;padding-bottom:48px}
 .c.today .n{background:var(--btn);color:#fff}
 .c.sel{box-shadow:inset 0 0 0 2px var(--acc)}
 .chip{display:block;font-size:13px;line-height:17px;padding:1px 3px;border-radius:5px;background:var(--chip);color:var(--chipk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.chip .t{font-weight:600;display:block}.chip .x{display:block;overflow:hidden;text-overflow:ellipsis}
+.chip .t{font-weight:600;display:block}.chip .x{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;white-space:normal;word-break:break-all;overflow-wrap:anywhere}
 .c.past .chip{background:var(--soft);color:var(--mute)}
 .more{font-size:13px;line-height:18px;color:var(--mute);padding:0 3px}
 @media(min-width:600px){
-.c{min-height:122px;padding:6px 6px 8px}.hn{display:block}.chip{padding:1px 6px;line-height:19px;font-size:14px}.chip .t,.chip .x{display:inline}}
+.c{min-height:122px;padding:6px 6px 8px}.hn{display:block}.chip{padding:1px 6px;line-height:19px;font-size:14px}.chip{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.chip .t,.chip .x{display:inline}.chip .x{word-break:keep-all;-webkit-line-clamp:none;line-clamp:none}}
 @media(min-width:960px){.c{min-height:132px}}
 @media(max-width:599px){.wk,#grid{margin-inline:calc(var(--g) * -1)}#grid{border-left:0}.c:nth-child(7n){border-right:0}.c{padding:4px 1px 5px}.chip{padding:1px 2px;letter-spacing:-.02em}}
 
@@ -140,7 +140,7 @@ dialog::backdrop{background:rgba(10,12,30,.5)}
       </div>
       <div id="pv" aria-live="polite"></div>
       <div class="foot">
-        <span>날짜 · 시간 · 지역 · 이름 · 목적 순서로 쓰고 Enter. 날짜를 빼면 선택한 날, ‘23일’만 쓰면 보고 있는 달로 들어가요. 빈칸은 ‘-’나 ‘(공란)’·‘(비움)’으로 써요. 여러 줄은 한 번에 추가돼요. 회의 같은 일정은 시간 앞에 ‘기타’를 쓰면 내용이 모두 이름에 들어가요.</span>
+        <span>날짜 · 시간 · 지역 · 이름 · 목적 순서로 쓰고 Enter. 날짜를 빼면 선택한 날, ‘23일’만 쓰면 보고 있는 달로 들어가요. 빈칸은 ‘-’나 ‘(공란)’·‘(비움)’으로 써요. 여러 줄이나, 같은 날 일정을 쉼표로 이어 써도 한 번에 추가돼요. 회의 같은 일정은 시간 앞에 ‘기타’를 쓰면 내용이 모두 이름에 들어가요.</span>
         <span id="st">준비 중</span>
       </div>
     </div>
@@ -268,7 +268,7 @@ function readTime(s) {
   if (h > 23 || mi > 59) return { err: true };
   return { t: `${pad(h)}:${pad(mi)}`, h, len: off + m[0].length };
 }
-function parseLine(raw) {
+function parseLine(raw, base) {
   let s = raw.replace(/：/g, ':').replace(/[～〜]/g, '~').replace(/[(（][^)）]*(?:공란|비움|빈칸|없음)[^)）]*[)）]|[(（]\s*[)）]/g, ' - ').replace(/\s+/g, ' ').trim();
   if (!s) return null;
   const o = { raw: raw.trim() };
@@ -295,6 +295,7 @@ function parseLine(raw) {
       date = `${y}-${pad(mo)}-${pad(d)}`;
     }
   }
+  if (!date && base) { date = base; given = true; }
   if (!date) date = sel;
   const w = s.match(/^\(\s*([일월화수목금토])(?:요일)?\s*\)\s*/) || s.match(/^([일월화수목금토])요일(?:\s+|$)/);
   if (w) {
@@ -329,6 +330,24 @@ function parseLine(raw) {
   }
   if (!time && !place && !name) return { ...o, err: '시간이나 내용을 적어 주세요' };
   return { ...o, date, given, time, end, place, name, purpose, warn, etc };
+}
+
+/* 한 줄에 쉼표로 이어 쓴 일정: '14일 10시 속초 정대현 1차, 12시 강릉 전한조 2차' → 같은 날짜로 나눔 */
+const SEG = /\s*[,，]\s*(?=(?:기타\s*[)）\]:：]?\s*)?(?:오전|오후|아침|낮|저녁|밤|새벽|am|pm)?\s*\d{1,2}\s*(?:시|:))/i;
+function parseAll(text) {
+  const out = [];
+  for (const line of text.split('\n')) {
+    let base = '';
+    line.split(SEG).forEach((seg, i) => {
+      const p = parseLine(seg, i ? base : '');
+      if (!p) return;
+      if (i === 0 && !p.err) base = p.date;
+      const d = i && base ? fromYmd(base) : null;
+      p.keep = d ? `${d.getMonth() + 1}월${d.getDate()}일 ${seg.trim()}` : seg.trim();
+      out.push(p);
+    });
+  }
+  return out;
 }
 
 /* ---------- 저장 ---------- */
@@ -485,7 +504,7 @@ function renderDay(days) {
   }
 }
 function preview() {
-  const ps = $('q').value.split('\n').map(parseLine).filter(Boolean);
+  const ps = parseAll($('q').value);
   $('pv').innerHTML = ps.map(p => {
     if (p.err) return `<div class="pl err">확인 필요: ${esc(p.err)} · ${esc(p.raw)}</div>`;
     const f = [['', p.time ? p.time + (p.end ? ' ~ ' + p.end : '') : '시간 없음'], ['지역', p.place], ['이름', p.name], ['목적', p.purpose]];
@@ -524,10 +543,8 @@ function reveal() {
 }
 function submit() {
   const keep = [], added = [];
-  for (const l of $('q').value.split('\n')) {
-    const p = parseLine(l);
-    if (!p) continue;
-    if (p.err) { keep.push(l); continue; }
+  for (const p of parseAll($('q').value)) {
+    if (p.err) { keep.push(p.keep); continue; }
     const now = Date.now();
     added.push({ id: newId(), date: p.date, time: p.time, end: p.end, place: p.place, name: p.name, purpose: p.purpose, created: now + added.length, updated: now });
   }
